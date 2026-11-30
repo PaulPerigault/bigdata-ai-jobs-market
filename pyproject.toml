@@ -14,7 +14,7 @@ dev = [
     "pyspark==3.5.9",
     "pytest==9.2.0",
     "ruff==0.17.5",
-    "nbstripout==0.9.1",
+    "nbstripout==0.9.2",
     "sqlfluff==4.5.0",
 ]
 

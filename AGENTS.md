@@ -4,7 +4,8 @@ Rules of this repository, for humans and coding agents; `CLAUDE.md` imports this
 skills, then `encre-*` skills, then third-party skills. A skill is method, not authority.
 
 `bigdata-ai-jobs-market` is a Big Data chain (HDFS, Hive, Spark, Jupyter) over a public AI job-market dataset, a course project
-rebuilt to be reproducible. The Go code in `dev/` and `tools/` is tooling only (ADR 0001).
+rebuilt to be reproducible. The Go code in `dev/` and `tools/` is tooling only: a Go file elsewhere is a review
+stop (ADR 0001).
 
 ## Checks
 
@@ -36,7 +37,7 @@ Write "undocumented motivation" rather than an invention. Never write the name o
 - Conventional Commits, lower-case subject of at most 72 characters, no tool signature.
 - An agent may push branches, open pull requests, manage issues and merge a pull request once every check has finished and is
   green, under the rules of the owner's harness. Releases, tags, settings and visibility stay the owner's, and so does any
-  `plan` or `apply`. Reading with `gh` is fine.
+  `plan` or `apply`. Reading with `gh` is fine. Never merge a release pull request.
 
 ## Guardrails
 

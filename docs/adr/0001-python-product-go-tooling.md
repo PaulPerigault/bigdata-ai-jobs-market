@@ -32,5 +32,4 @@ says: no Go, Rust or Astro unless an ADR justifies it.
 
 ## Main risk and mitigation
 
-Risk: Go tooling becomes a reason to add Go to the product. Mitigation: `AGENTS.md` states the boundary and the table of paths
-has no Go in `src/`; a Go file outside `dev/` and `tools/` is a review stop.
+Risk: Go tooling becomes a reason to add Go to the product. Mitigation: `AGENTS.md` states the boundary: a Go file outside `dev/` and `tools/` is a review stop.

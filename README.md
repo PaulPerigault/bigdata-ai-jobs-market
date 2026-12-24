@@ -79,7 +79,7 @@ tests/unit/test_tables.py ....
 12 passed
 ```
 
-Main targets: `task verify`, `task test`, `task jdk`, `task lint`, `task fmt`, `task data:gen`, `task data:check`, `task data:raw:check`, `task up`, `task down`, `task ingest`, `task ingest:sample`, `task hive:raw`, `task etl`, `task hive-shell`, `task jupyter`, `task demo`, `task report`, `task docker:scan`, `task compose:check`.
+Main targets: `task verify`, `task test`, `task jdk`, `task lint`, `task fmt`, `task data:gen`, `task data:check`, `task data:raw:fetch`, `task data:raw:check`, `task up`, `task down`, `task ingest`, `task ingest:sample`, `task hive:raw`, `task etl`, `task hive-shell`, `task jupyter`, `task demo`, `task report`, `task docker:scan`, `task compose:check`.
 
 ## Development
 

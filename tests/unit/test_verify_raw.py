@@ -1,6 +1,7 @@
 """The gate in front of the real dataset: only the expected bytes get in. No network."""
 
 import hashlib
+import http.client
 
 import pytest
 import verify_raw
@@ -26,6 +27,16 @@ def test_fetch_writes_the_expected_file(tmp_path, source):
     target = tmp_path / "raw" / "data.csv"
     assert verify_raw.fetch(target, source.as_uri()) == 0
     assert target.read_bytes() == GOOD
+    assert [p.name for p in target.parent.iterdir()] == ["data.csv"]
+
+
+def test_fetch_reports_a_cut_answer(tmp_path, monkeypatch, capsys):
+    def cut(*_args, **_kwargs):
+        raise http.client.IncompleteRead(b"id,")
+
+    monkeypatch.setattr(verify_raw.urllib.request, "urlopen", cut)
+    assert verify_raw.fetch(tmp_path / "data.csv") == 1
+    assert "IncompleteRead" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("content", [b"", GOOD[:-1], GOOD + b"2,b\n", b"<html>log in</html>"])

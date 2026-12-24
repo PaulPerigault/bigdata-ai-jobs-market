@@ -8,6 +8,7 @@ count were measured on the file used by the original project.
 """
 
 import hashlib
+import http.client
 import sys
 import urllib.request
 from pathlib import Path
@@ -53,7 +54,7 @@ def fetch(path: Path, url: str = URL) -> int:
     try:
         with urllib.request.urlopen(url, timeout=60) as response:
             data = response.read(BYTES + 1)
-    except OSError as error:
+    except (OSError, http.client.HTTPException) as error:
         print(f"{url}: {error}. See data/README.md for the other ways.", file=sys.stderr)
         return 1
     problems = problems_of(data)
@@ -61,7 +62,9 @@ def fetch(path: Path, url: str = URL) -> int:
         print(f"{url}: refused, {problems[0]}", file=sys.stderr)
         return 1
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    partial = path.with_suffix(".partial")
+    partial.write_bytes(data)
+    partial.replace(path)  # an interrupted write never leaves a truncated file under the real name
     return check(path)
 
 

@@ -5,7 +5,7 @@ import csv
 import gen_sample
 
 from etl.cleaning import clean
-from etl.schema import RAW_SCHEMA
+from etl.loading import read_raw
 from etl.tables import build_competences, build_metiers, build_offres
 
 
@@ -16,10 +16,13 @@ def expected_skill_pairs() -> int:
 
 
 def test_pipeline_on_the_sample(spark):
-    raw = spark.read.csv(str(gen_sample.OUT), header=True, schema=RAW_SCHEMA)
+    raw = read_raw(spark, str(gen_sample.OUT))
     assert raw.count() == gen_sample.ROWS  # the header is not read as a data row
 
     cleaned, stats = clean(raw)
+    assert stats["total_rows_before"] == gen_sample.ROWS
+    assert stats["total_rows_after"] == gen_sample.ROWS
+    assert stats["duplicate_job_ids_before"] == 0
     assert stats["duplicates_removed"] == 0
     assert stats["rows_removed_non_positive"] == 0
 

@@ -17,7 +17,8 @@ the notebook reads HDFS and Hive, never the local CSV.
   three tables, `hive_io.py` writes Parquet to HDFS and derives the `CREATE EXTERNAL TABLE` from the Spark schema.
 - `metier_id` is `sha2(job_title, 256)` truncated to 16 characters: stable between runs, unlike
   `monotonically_increasing_id()`.
-- `etl_pipeline.py` reads the CSV straight from HDFS with `spark.read.csv(header=True, schema=...)`. Reading the
+- `etl_pipeline.py` reads the CSV straight from HDFS with `spark.read.csv(header=True, schema=...)`, wrapped by
+  `etl/loading.py` which checks the header and the unparsable values (ADR 0006). Reading the
   Hive TEXTFILE table through `spark.sql` does not honour `skip.header.line.count` (the header came back as a data
   row: 1501 rows instead of 1500). The Hive RAW table stays the entry point of the Hive SQL queries.
 - Reference figures on the real dataset: 1500 raw rows, 0 duplicate `job_id`, 0 salary at or below 0, 25 distinct

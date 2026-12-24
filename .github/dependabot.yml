@@ -47,3 +47,7 @@ updates:
     cooldown: {default-days: 7}
     commit-message: {prefix: 'ci'}
     labels: [dependencies, 'pkg:ci']
+    # init, analyze and upload-sarif refuse to run together on different versions.
+    groups:
+      codeql:
+        patterns: ['github/codeql-action/*']

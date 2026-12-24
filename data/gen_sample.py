@@ -1,8 +1,8 @@
 """Deterministic synthetic sample with the schema of the AI job-market dataset.
 
-The real dataset is not redistributed (its licence is not stated on its public page, see
-data/README.md). This sample has the same 25 columns, 60 invented rows and a fixed seed, so the
-smoke test and `task demo` run offline. Every value is invented: none comes from the real data.
+The real dataset is not committed (data/README.md says why). This sample has the same 25 columns,
+60 invented rows and a fixed seed, so the smoke test and `task demo` run offline. Every value is
+invented: none comes from the real data.
 
     python data/gen_sample.py            write data/sample/ai_jobs_sample.csv
     python data/gen_sample.py --check    fail if the committed file differs from the generator

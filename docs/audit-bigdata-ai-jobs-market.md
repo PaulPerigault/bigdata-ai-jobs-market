@@ -54,7 +54,7 @@ Zeppelin or other abandoned components in the tree.
 | File | `ai_jobs_market_2025_2026.csv`, 1500 rows, 25 columns, 383 900 bytes |
 | SHA-256 | `6ae7bc7bf724250cd8c977f86b620128318070a23cb0b17340e58d2321f7864e` |
 | Source | Kaggle, "AI Jobs Market 2025-2026 \| Salaries" |
-| Licence | not stated on the public page (read 2026-11-13); not verified elsewhere |
+| Licence | not stated on the public page (read 2026-11-13); not verified elsewhere. Update of 2026-12-24: CC0 1.0, see ADR 0002 |
 | Personal data | none by schema; values not individually reviewed |
 | Decision | not redistributed; a seeded synthetic sample replaces it in tests and in the demo |
 

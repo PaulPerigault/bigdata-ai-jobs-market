@@ -1,5 +1,8 @@
 """DDL and Parquet output of the processed tables, on a local path, without HDFS or a metastore."""
 
+import os
+import sys
+
 import pytest
 
 from etl.hive_io import write_processed_table
@@ -38,24 +41,43 @@ class RecordingSpark:
         self.statements.append(statement)
 
 
-@pytest.mark.parametrize(
-    ("table", "expected"),
-    [("metiers", METIERS), ("offres", OFFRES), ("competences", COMPETENCES)],
-)
-def test_ddl_of_the_processed_tables(spark, tmp_path, table, expected):
+class SchemaOnlyFrame:
+    """Real schema, recorded write: the DDL check also runs where Spark cannot write files."""
+
+    def __init__(self, df):
+        self.schema = df.schema
+        self.written = []
+        self.write = self
+
+    def mode(self, mode):
+        self._mode = mode
+        return self
+
+    def parquet(self, path):
+        self.written.append((self._mode, path))
+
+
+def processed_frames(spark):
     raw = spark.createDataFrame([], RAW_SCHEMA)
     metiers = build_metiers(raw)
-    frames = {
+    return {
         "metiers": metiers,
         "offres": build_offres(raw, metiers),
         "competences": build_competences(raw),
     }
-    location = (tmp_path / table).as_uri()
+
+
+@pytest.mark.parametrize(
+    ("table", "expected"),
+    [("metiers", METIERS), ("offres", OFFRES), ("competences", COMPETENCES)],
+)
+def test_ddl_of_the_processed_tables(spark, table, expected):
+    frame = SchemaOnlyFrame(processed_frames(spark)[table])
     hive = RecordingSpark()
 
-    write_processed_table(hive, frames[table], "ai_jobs", table, location)
+    write_processed_table(hive, frame, "ai_jobs", table, "hdfs:///ai_jobs")
 
-    assert spark.read.parquet(location).columns == frames[table].columns
+    assert frame.written == [("overwrite", "hdfs:///ai_jobs")]
     create_database, drop, ddl = hive.statements
     assert create_database == "CREATE DATABASE IF NOT EXISTS ai_jobs"
     assert drop == f"DROP TABLE IF EXISTS ai_jobs.{table}"
@@ -63,4 +85,17 @@ def test_ddl_of_the_processed_tables(spark, tmp_path, table, expected):
     columns, _, tail = rest.partition(")")
     assert head.split() == ["CREATE", "EXTERNAL", "TABLE", f"ai_jobs.{table}"]
     assert [" ".join(c.split()) for c in columns.split(",")] == expected
-    assert tail.split() == ["STORED", "AS", "PARQUET", "LOCATION", f"'{location}'"]
+    assert tail.split() == ["STORED", "AS", "PARQUET", "LOCATION", "'hdfs:///ai_jobs'"]
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32" and "HADOOP_HOME" not in os.environ,
+    reason="Spark writes files on Windows only with winutils (HADOOP_HOME)",
+)
+def test_parquet_is_written_to_the_location(spark, tmp_path):
+    location = (tmp_path / "competences").as_uri()
+    frame = processed_frames(spark)["competences"]
+
+    write_processed_table(RecordingSpark(), frame, "ai_jobs", "competences", location)
+
+    assert spark.read.parquet(location).dtypes == frame.dtypes

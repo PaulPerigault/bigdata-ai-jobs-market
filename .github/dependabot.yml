@@ -1,7 +1,7 @@
 version: 2
 # `cooldown`: a version must be 7 days old before it is proposed (a compromised release is usually pulled in
 # that time). Security updates do not wait. Patch and minor updates are auto-merged by dependabot-automerge.yml once
-# `ci` is green; majors stay as separate PRs for review. Image digests of compose.yaml are refreshed by the
+# `ci` is green; majors and 0.x minors stay open for review. Image digests of compose.yaml are refreshed by the
 # docker-compose ecosystem; the Spark and Hadoop images are major-version choices, reviewed by hand (ADR 0004).
 updates:
   - package-ecosystem: uv

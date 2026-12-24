@@ -35,6 +35,11 @@ the notebook reads HDFS and Hive, never the local CSV.
   was not reproducible between runs.
 - `PERCENTILE_APPROX` does not return the same value on Hive and on Spark SQL for the same table (median salary
   179421 on Hive, 180000 on Spark SQL). The two engines agree on `AVG` and `COUNT`, not on approximate percentiles.
+  Hive 2.3.2 interpolates: `NumericHistogram.quantile` walks its sorted bins, adding the counts until the running
+  count reaches q * n, and returns a value between the previous distinct value and the current one. Spark SQL
+  instead returns a value that exists in the data: the smallest one whose rank reaches q * n.
+  `tests/unit/test_median_engines.py` replays the Hive algorithm in Python and checks it against the Spark SQL
+  result on the sample (the real Hive engine is not started there).
 
 ## Stack choices
 

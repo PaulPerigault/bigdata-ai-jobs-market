@@ -129,8 +129,13 @@ tasks:
     cmds:
       - '{{.UV}} run python data/gen_sample.py --check'
 
+  data:raw:fetch:
+    desc: Download the real dataset into data/raw/ (384 KB, public, no account) and check it. Never run by CI
+    cmds:
+      - '{{.UV}} run python data/verify_raw.py --fetch'
+
   data:raw:check:
-    desc: Check the real dataset you downloaded into data/raw/ (SHA-256, size, rows). See data/README.md
+    desc: Check the real dataset in data/raw/ (SHA-256, size, rows). See data/README.md
     cmds:
       - '{{.UV}} run python data/verify_raw.py'
 

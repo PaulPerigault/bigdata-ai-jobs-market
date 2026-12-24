@@ -1,6 +1,6 @@
 # 0002. A synthetic sample instead of the dataset
 
-- **Status:** accepted
+- **Status:** accepted, updated on 2026-12-24 (licence known, download task)
 - **Date:** 2026-11-13
 
 ## Context
@@ -18,16 +18,25 @@ was ignored), but one branch of its history did. The tests and `task demo` need 
 - Reopen the question when the licence is clarified (issue in the backlog): a clear permissive licence would allow a
   checksum-verified download task or a real sample.
 
+## Update of 2026-12-24
+
+- The page declares a licence: `"license": {"@type": "CreativeWork", "name": "CC0: Public Domain", "url":
+  "https://creativecommons.org/publicdomain/zero/1.0/"}` in its metadata, and `"licenseName": "CC0: Public Domain"` in the
+  public API of Kaggle (version 1, 383 900 bytes). Redistribution is allowed.
+- The file can be downloaded without an account. The bytes are the ones the project was built on (same SHA-256).
+- Decision: `task data:raw:fetch` downloads and checks the file. It is still not committed: the tests do not need it, and
+  the author of the dataset does not say where the offers come from, so CC0 is their statement, not a proof.
+
 ## Consequences
 
-- Anyone can run the tests and the demo offline. The figures of the report cannot be reproduced without the real file.
+- Anyone can run the tests and the demo offline. The figures of the report need the real file, one command away.
 - The sample proves the plumbing, not the analysis: its statistics mean nothing.
 
 ## Alternatives rejected
 
-- Commit the real CSV (384 KB): small, but a licence risk on a public repository for no gain in testing.
-- Commit a 50-row excerpt of the real file: still redistribution of part of it, and the licence is unknown.
-- Download from Kaggle in a task: needs an account and a token, and the repository must not handle that secret.
+- Commit the real CSV (384 KB): no gain in testing, and its origin is not documented.
+- Commit a 50-row excerpt of the real file: same reason.
+- Download it in CI: the tests would depend on a site we do not control.
 
 ## Main risk and mitigation
 

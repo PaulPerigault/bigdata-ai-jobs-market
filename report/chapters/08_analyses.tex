@@ -4,10 +4,6 @@
 % comparaison Hive SQL/Spark SQL couvertes (Étape 3). KPI Jour 3 et les
 % 4 analyses au choix restent au chapitre~9 (issues #94, #95).
 
-La médiane de \texttt{PERCENTILE\_APPROX} diffère entre Hive (179\,421\$) et
-Spark SQL (180\,000\$) : la raison et la comparaison sur l'échantillon sont
-dans \texttt{tests/unit/test\_median\_engines.py}.
-
 \section{Jointure offres $\leftrightarrow$ metiers (vérifiée via Beeline)}
 
 \textbf{Question} : quels sont les métiers avec le plus d'offres et
@@ -198,3 +194,10 @@ dataset, de pourquoi Spark reste le moteur de calcul recommandé pour
 l'analytique interactive malgré la présence de Hive comme couche de
 métadonnées/requêtage SQL classique.
 \end{constat}
+
+Exception : la médiane de \texttt{PERCENTILE\_APPROX} vaut 179\,421\$ sur
+Hive et 180\,000\$ sur Spark SQL. Hive interpole entre deux valeurs
+voisines, Spark renvoie une valeur présente dans les données. Le test
+\texttt{tests/unit/test\_median\_engines.py} reproduit cet écart sur
+l'échantillon avec une réécriture en Python de l'algorithme de Hive, sans
+démarrer Hive.

@@ -1,13 +1,8 @@
 """Hive versus Spark SQL on PERCENTILE_APPROX, from the Hive 2.3.2 source.
 
-`NumericHistogram.quantile`, the median path of `PERCENTILE_APPROX` with 10 000
-bins: with at most 10 000 distinct values, each bin holds one distinct value x and
-its count y. Hive walks the sorted bins, adding the counts, until the running
-count reaches q * n. In that bin b it returns
-x[b-1] + (q*n - count_before_b) * (x[b] - x[b-1]) / y[b], or x[0] when b is the
-first bin. So Hive interpolates between two neighbouring values, while Spark SQL
-returns a value that exists in the data: the smallest one whose rank reaches
-q * n. On the real dataset: 179421 on Hive, 180000 on Spark SQL.
+Hive interpolates between two neighbouring values, while Spark SQL returns a
+value that exists in the data: the smallest one whose rank reaches q * n. On the
+real dataset: 179421 on Hive, 180000 on Spark SQL.
 """
 
 import csv

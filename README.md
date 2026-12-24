@@ -15,6 +15,7 @@ Engineering choices:
 
 - **HDFS and Hive stay in the chain.** Spark reads the raw CSV from HDFS, writes Parquet to HDFS, and the processed tables are Hive external tables. The notebook never reads the local CSV ([project notes](docs/project-notes.md)).
 - **Stable keys.** `metier_id` is a truncated `sha2(job_title, 256)`, not an auto-increment: the same input gives the same key on every run.
+- **The raw file is checked first.** The ETL stops if the CSV header differs from `RAW_SCHEMA`, or if more than 1% of the non-empty values of a typed column fail to parse ([ADR 0006](docs/adr/0006-fail-fast-on-raw-csv-mismatch.md)).
 - **Every cleaning rule is counted.** Nulls before and after, duplicates on `job_id`, rows dropped for a salary at or below 0.
 - **Reproducible without the real data.** The real dataset is not redistributed ([ADR 0002](docs/adr/0002-synthetic-sample-instead-of-the-dataset.md)); a seeded synthetic sample with the same 25 columns drives the smoke test and `task demo`.
 - **Pinned everywhere.** Docker images by tag and digest, Python by `uv.lock` (hashes), dev tools by `tools/go.sum`, workflow actions by commit SHA. The few Go programs of `dev/` are tooling only ([ADR 0001](docs/adr/0001-python-product-go-tooling.md)).
@@ -83,7 +84,7 @@ Main targets: `task verify`, `task test`, `task jdk`, `task lint`, `task fmt`, `
 ## Development
 
 - `task verify` is what CI runs: format, lint, tests, docs check, sample check, skills check, gitleaks on the tree and the history. It is also the pre-push hook.
-- `task test` (so `task verify`) resolves its JDK with `task jdk` and sets `REQUIRE_SPARK=1`: the 12 Spark tests run, they are never skipped silently. Running `uv run pytest` by hand without a JDK 11 or 17 skips them, loudly.
+- `task test` (so `task verify`) resolves its JDK with `task jdk` and sets `REQUIRE_SPARK=1`: the Spark tests run, they are never skipped silently. Running `uv run pytest` by hand without a JDK 11 or 17 skips them, loudly.
 - Commits follow Conventional Commits, enforced by the `commit-msg` hook. Rules for people and agents are in [AGENTS.md](AGENTS.md).
 - Notebook outputs are never committed (`task nb:check`).
 
@@ -91,7 +92,7 @@ Main targets: `task verify`, `task test`, `task jdk`, `task lint`, `task fmt`, `
 
 ```
 compose.yaml, compose.override.yaml   the stack and its local overrides
-src/etl/                              schema, cleaning, tables, Hive output
+src/etl/                              schema, checked loading, cleaning, tables, Hive output
 src/etl_pipeline.py                   Spark job run by task etl
 src/Analyse_Marche_Emploi_IA_PySpark.ipynb   exploration and dashboard (no outputs)
 sql/hive/                             RAW DDL, analyses, KPIs

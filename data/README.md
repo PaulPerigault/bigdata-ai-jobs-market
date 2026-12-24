@@ -13,7 +13,21 @@
 | Provenance | the file used by the original coursework; whether the values are real or synthetic is not stated by the source |
 
 Because the licence is not verified, the file is **not redistributed here** ([ADR 0002](../docs/adr/0002-synthetic-sample-instead-of-the-dataset.md)).
-To work with it: download it, put it at `data/raw/ai_jobs_market_2025_2026.csv` (ignored by Git), then run
+To work with it, put the file at `data/raw/ai_jobs_market_2025_2026.csv` (ignored by Git). Two ways:
+
+1. **By hand**: download it from the page above.
+2. **With the Kaggle CLI** (optional, never used by CI). Log in once in a browser, then download:
+
+```
+uvx --python 3.12 --from kaggle==2.2.5 --with six==1.17.0 kaggle auth login
+uvx --python 3.12 --from kaggle==2.2.5 --with six==1.17.0 kaggle datasets download alitaqishah/ai-jobs-market-2025-2026-salaries --file ai_jobs_market_2025_2026.csv --path data/raw
+```
+
+`six` is listed because version 2.2.5 imports it without declaring it. The CLI keeps its credentials in `~/.kaggle`,
+outside the repository: do not copy a token into this folder, a `.env` file or a command. If the CLI leaves a `.zip` in
+`data/raw`, unzip it there.
+
+Then run
 
 ```
 task data:raw:check

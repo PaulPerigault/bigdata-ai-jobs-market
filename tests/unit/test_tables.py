@@ -123,6 +123,24 @@ def test_build_offres_joins_metier_id(spark):
     }
 
 
+def test_build_offres_counts_each_offer_once_when_title_has_two_categories(spark):
+    # Même titre sous deux catégories : J1 et J2 en "AI Engineer/Engineering",
+    # J3 en "AI Engineer/Data". Avec l'ancien code le référentiel avait deux
+    # lignes pour ce titre et la jointure produisait 6 offres pour 3.
+    rows = list(CLEANED_ROWS)
+    rows[2] = rows[2][:1] + ("AI Engineer", "Data") + rows[2][3:]
+    df_cleaned = spark.createDataFrame(rows, COLUMNS)
+
+    df_metiers = build_metiers(df_cleaned)
+    df_offres = build_offres(df_cleaned, df_metiers)
+
+    metiers = df_metiers.orderBy("job_title").collect()
+    assert [r.job_title for r in metiers] == ["AI Engineer"]  # une ligne par titre
+    assert [r.job_category for r in metiers] == ["Engineering"]  # majorité, ADR 0007
+    assert df_offres.count() == df_cleaned.count() == 3  # aucune offre dupliquée
+    assert df_offres.filter(df_offres.metier_id.isNull()).count() == 0
+
+
 def test_build_competences_explodes_pipe_separated_skills(spark):
     df_cleaned = spark.createDataFrame(CLEANED_ROWS, COLUMNS)
 

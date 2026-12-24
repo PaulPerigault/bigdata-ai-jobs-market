@@ -17,7 +17,8 @@ the notebook reads HDFS and Hive, never the local CSV.
   three tables, `hive_io.py` writes Parquet to HDFS and derives the `CREATE EXTERNAL TABLE` from the Spark schema.
 - `metier_id` is `sha2(job_title, 256)` truncated to 16 characters: stable between runs, unlike
   `monotonically_increasing_id()`.
-- `etl_pipeline.py` reads the CSV straight from HDFS with `spark.read.csv(header=True, schema=...)`. Reading the
+- `etl_pipeline.py` reads the CSV straight from HDFS with `spark.read.csv(header=True, schema=...)`, wrapped by
+  `etl/loading.py` which checks the header and the unparsable values (ADR 0006). Reading the
   Hive TEXTFILE table through `spark.sql` does not honour `skip.header.line.count` (the header came back as a data
   row: 1501 rows instead of 1500). The Hive RAW table stays the entry point of the Hive SQL queries.
 - Reference figures on the real dataset: 1500 raw rows, 0 duplicate `job_id`, 0 salary at or below 0, 25 distinct
@@ -34,6 +35,11 @@ the notebook reads HDFS and Hive, never the local CSV.
   was not reproducible between runs.
 - `PERCENTILE_APPROX` does not return the same value on Hive and on Spark SQL for the same table (median salary
   179421 on Hive, 180000 on Spark SQL). The two engines agree on `AVG` and `COUNT`, not on approximate percentiles.
+  Hive 2.3.2 interpolates: `NumericHistogram.quantile` walks its sorted bins, adding the counts until the running
+  count reaches q * n, and returns a value between the previous distinct value and the current one. Spark SQL
+  instead returns a value that exists in the data: the smallest one whose rank reaches q * n.
+  `tests/unit/test_median_engines.py` replays the Hive algorithm in Python and checks it against the Spark SQL
+  result on the sample (the real Hive engine is not started there).
 
 ## Stack choices
 

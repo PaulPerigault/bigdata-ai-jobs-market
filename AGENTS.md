@@ -34,8 +34,9 @@ Write "undocumented motivation" rather than an invention. Never write the name o
 
 - Branch, pull request, green `ci`, squash merge. Never push to `main`.
 - Conventional Commits, lower-case subject of at most 72 characters, no tool signature.
-- Writing to GitHub (push, pull requests, issues, labels, tags, releases, settings) is the owner's: prepare the work locally and
-  give the commands. Reading with `gh` is fine.
+- An agent may push branches, open pull requests, manage issues and merge a pull request once every check has finished and is
+  green, under the rules of the owner's harness. Releases, tags, settings and visibility stay the owner's, and so does any
+  `plan` or `apply`. Reading with `gh` is fine.
 
 ## Guardrails
 
